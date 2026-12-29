@@ -1,0 +1,20 @@
+def is_safe(queens, row, col):
+    for r, c in enumerate(queens):
+        if c == col or abs(row - r) == abs(col - c):
+            return False
+    return True
+
+def solve(queens):
+    row = len(queens)
+    if row == N:
+        return queens
+    for col in range(N):
+        if is_safe(queens, row, col):
+            result = solve(queens + [col])
+            if result:
+                return result
+    return None
+
+solution = solve([])
+for col in solution:
+    print(" ".join("Q" if i == col else "." for i in range(N)))
