@@ -1,0 +1,30 @@
+from collections import deque
+
+def valid(m, c):    # m, c = number on the left bank
+    if not (0 <= m <= 3 and 0 <= c <= 3):
+        return False
+    if m > 0 and c > m:
+        return False
+    if 3 - m > 0 and 3 - c > 3 - m:
+        return False
+    return True
+
+def solve():
+    start, goal = (3, 3, 1), (0, 0, 0)    # (M, C, boat on left)
+    queue = deque([[start]])
+    visited = {start}
+    while queue:
+        path = queue.popleft()
+        m, c, boat = path[-1]
+        if path[-1] == goal:
+            return path
+        d = -1 if boat == 1 else 1
+        for dm, dc in [(1, 0), (2, 0), (0, 1), (0, 2), (1, 1)]:
+            s = (m + d * dm, c + d * dc, 1 - boat)
+            if valid(s[0], s[1]) and s not in visited:
+                visited.add(s)
+                queue.append(path + [s])
+
+for m, c, boat in solve():
+    side = "Left" if boat else "Right"
+    print(f"Left: M={m} C={c} | Right: M={3-m} C={3-c} | Boat: {side}")
