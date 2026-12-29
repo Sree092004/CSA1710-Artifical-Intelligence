@@ -1,0 +1,44 @@
+import heapq
+
+GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)    # 0 is the blank tile
+
+def heuristic(state):                 # Manhattan distance
+    total = 0
+    for i, tile in enumerate(state):
+        if tile:
+            g = tile - 1
+            total += abs(i // 3 - g // 3) + abs(i % 3 - g % 3)
+    return total
+
+def neighbors(state):
+    i = state.index(0)
+    r, c = divmod(i, 3)
+    for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            s = list(state)
+            j = nr * 3 + nc
+            s[i], s[j] = s[j], s[i]
+            yield tuple(s)
+
+def solve(start):                     # A* search
+    heap = [(heuristic(start), 0, start, [start])]
+    best = {start: 0}
+    while heap:
+        _, g, state, path = heapq.heappop(heap)
+        if state == GOAL:
+            return path
+        for n in neighbors(state):
+            if n not in best or g + 1 < best[n]:
+                best[n] = g + 1
+                heapq.heappush(heap, (g + 1 + heuristic(n), g + 1, n, path + [n]))
+    return None
+
+path = solve((1, 2, 3, 4, 0, 6, 7, 5, 8))
+if path:
+    for step, s in enumerate(path):
+        print("Step", step)
+        for i in range(0, 9, 3):
+            print(*s[i:i + 3])
+else:
+    print("Not solvable")
